@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import re
 from dataclasses import asdict, dataclass, field
 from datetime import date
@@ -12,6 +13,10 @@ from typing import Any, TextIO
 
 
 SUPPORTED_TYPES = {"string", "integer", "number", "boolean", "date"}
+
+
+def _reject_nonstandard_constant(value: str) -> None:
+    raise ValueError(f"invalid JSON constant {value}")
 
 
 class ContractError(ValueError):
@@ -49,10 +54,14 @@ class ValidationReport:
 def load_contract(path: Path) -> dict[str, Any]:
     try:
         with path.open("r", encoding="utf-8") as stream:
-            contract = json.load(stream)
-    except (OSError, json.JSONDecodeError) as exc:
+            contract = json.load(stream, parse_constant=_reject_nonstandard_constant)
+    except (OSError, ValueError) as exc:
         raise ContractError(f"cannot read contract: {exc}") from exc
-    if not isinstance(contract, dict) or contract.get("version") != 1:
+    if (
+        not isinstance(contract, dict)
+        or type(contract.get("version")) is not int
+        or contract["version"] != 1
+    ):
         raise ContractError("contract must be a JSON object with version: 1")
     fields = contract.get("fields")
     if not isinstance(fields, dict) or not fields:
@@ -63,7 +72,7 @@ def load_contract(path: Path) -> dict[str, Any]:
         if not isinstance(spec, dict):
             raise ContractError(f"field {name!r} must have an object specification")
         kind = spec.get("type", "string")
-        if kind not in SUPPORTED_TYPES:
+        if not isinstance(kind, str) or kind not in SUPPORTED_TYPES:
             raise ContractError(f"field {name!r} has unsupported type {kind!r}")
         for flag in ("required", "nullable", "trim"):
             if flag in spec and not isinstance(spec[flag], bool):
@@ -80,6 +89,8 @@ def load_contract(path: Path) -> dict[str, Any]:
         for bound in ("min", "max"):
             if bound in spec and (isinstance(spec[bound], bool) or not isinstance(spec[bound], (int, float))):
                 raise ContractError(f"field {name!r}: {bound} must be a number")
+            if bound in spec and isinstance(spec[bound], float) and not math.isfinite(spec[bound]):
+                raise ContractError(f"field {name!r}: {bound} must be finite")
             if bound in spec and kind in {"boolean", "date"}:
                 raise ContractError(f"field {name!r}: {bound} is not supported for {kind} values")
         if "min" in spec and "max" in spec and spec["min"] > spec["max"]:
@@ -160,7 +171,7 @@ def validate_stream(
 
         for row in reader:
             report.rows_checked += 1
-            row_number = reader.line_num
+            row_number = report.rows_checked + 1
             row_issues: list[Issue] = []
             if None in row:
                 row_issues.append(Issue(row_number, "<extra>", "extra", "row contains more values than the header"))
