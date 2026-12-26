@@ -16,6 +16,12 @@ CSV files often arrive without an enforced schema. A renamed column or malformed
 - Cap diagnostic output for files with many errors.
 - Accept UTF-8 files with or without a byte-order mark.
 
+## Scope and alternatives
+
+CSV validation is an established problem with mature tools. [qsv](https://github.com/dathere/qsv) includes CSV validation, schema inference, and a broader high-performance toolkit. The [Data Contract CLI](https://github.com/datacontract/datacontract-cli) supports the Open Data Contract Standard and many data sources. Focused validators such as [data-contract-checker](https://github.com/hieutran-tud/data-contract-checker) cover similar checks.
+
+`csv-contract` is a deliberately small offline option for a single CSV and an explicit JSON contract: it has no runtime dependencies, streams rows, and caps stored diagnostics. It does not implement full JSON Schema, schema inference, Parquet, or remote data sources. Choose a broader tool when those features matter.
+
 ## Requirements and installation
 
 - Python 3.10 or later.
