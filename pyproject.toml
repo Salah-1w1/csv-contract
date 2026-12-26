@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "csv-contract"
+version = "1.0.0"
+description = "Validate large CSV files against explicit, version-controlled data contracts."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Salah-1w1" }]
+dependencies = []
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Topic :: Utilities",
+]
+
+[project.scripts]
+csv-contract = "csv_contract.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+
