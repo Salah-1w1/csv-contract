@@ -86,7 +86,7 @@ Supported types are `string`, `integer`, `number`, `boolean` (`true` or `false`)
 
 ## Architecture
 
-The CLI parses arguments and formats output. Contract loading validates the contract once, then the core reads the CSV with `csv.DictReader` and checks one row at a time. The report holds only counters and a capped list of issues, so memory use does not grow with file size.
+The CLI parses arguments and formats output. Contract loading validates the contract once, then the core reads the CSV with `csv.DictReader` and checks one row at a time. The report holds only counters and a capped list of issues, so memory use does not grow with file size. Reported row numbers count CSV records, with the header as row 1; embedded newlines inside a quoted field do not increment the record number.
 
 ## Tests and CI
 
